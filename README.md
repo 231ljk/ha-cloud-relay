@@ -146,12 +146,47 @@ node scripts/agent.js \
 | POST | `/relay/pong` | Agent 心跳 |
 | GET | `/relay/connect` | Agent SSE 注册入口 |
 
-## 开发计划
+## Roadmap
 
-- [ ] WebSocket /api/websocket 完整代理（当前 HTTP 代理稳定，WS 待完善）
-- [ ] OAuth /auth/* 完整走 SSE（部分仍直连 HA）
-- [ ] Rust 重写（长期，Node.js 先跑通全链路）
-- [ ] 多 Relay 节点负载均衡
+> 有些功能可能暂时没人用、甚至不好用，但它们会让这款工具成为最好用的应用。
+
+### Phase 1 · 当前（v0.1 — MVP）
+
+- [x] HTTP API 全量反代（手机 HA 安卓版可连接）
+- [x] SSE 长连 + Agent 心跳 + 守护进程
+- [x] 状态面板 `/status`（100% 真实数据 + 隐私脱敏）
+- [x] 崩溃自动重启（守护进程 3 秒拉起）
+- [x] /relay/pong 心跳修复
+
+### Phase 2 · 安全层（v0.2）
+
+- [ ] **公网访问保护**：Relay 放公网时，入口弹"请输入密钥"或"切换为密码输入"两种选项
+- [ ] **密钥生成器**：默认在局域网的控制面板里生成（不走公网），用户自己保管
+- [ ] **会话令牌**：密钥校验通过后签发短期 JWT，每个请求自动校验
+- [ ] **零信任加固**：Agent ↔ Relay 间每次请求都带签名，防止 replay
+- [ ] **DDoS / 爆破防护**：速率限制 + IP 黑名单自动生成
+
+### Phase 3 · 能力扩展（v0.3）
+
+- [ ] **MCP Server**：Relay 本身作为 MCP server，把 HA 的 entities/services 暴露给 AI agent（支持 tool_call 直接开灯/查传感器）
+- [ ] **多 HA 实例**：同一个 Relay 代理多个 HA，`/ha/{nodeId}/api/*` 路由
+- [ ] **多用户隔离**：不同手机号/密钥对应不同 Agent，互相看不到
+- [ ] **WebSocket 完整代理**：`/api/websocket` 101 upgrade → Agent WS proxy → HA WS
+- [ ] **OAuth 完整代理**：`/auth/*` 全部走 SSE，不依赖直连
+
+### Phase 4 · 公网即开即用（v0.4）
+
+- [ ] **公网一键部署**：`npx ha-cloud-relay init` 生成 Dockerfile + docker-compose，用户 1 条命令上云
+- [ ] **自动 TLS**：内置 ACME（Let's Encrypt）自动签发证书
+- [ ] **自建 Relay 网络**：允许用户把 Relay 加入一个联邦节点池，Agent 就近连接
+- [ ] **流量统计**：每个用户每天/每月用了多少请求、带宽，控制面板可视化
+
+### Phase 5 · 长期（v1.0+）
+
+- [ ] **Rust 重写**：Node.js 版跑通全链路后，核心代理/心跳/守护迁 Rust，性能 + 安全双重升级
+- [ ] **WebAssembly Agent**：Agent 可以编译成 wasm，浏览器直接跑，不需要装 Node.js
+- [ ] **跨协议桥接**：Matter / Z-Wave / Zigbee 设备通过 Relay 暴露成 HTTP/MCP，让非 HA 生态也能用
+- [ ] **开源生态**：插件系统，第三方可以写自己的 Relay 中间件
 
 ## License
 
